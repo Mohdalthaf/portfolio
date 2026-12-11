@@ -12,6 +12,8 @@ import { useSectionNav } from "@/components/section-nav";
 import { SkillIcon } from "@/components/skill-icon";
 import { cn } from "@/lib/utils";
 import StarBorder from "@/components/StarBorder/StarBorder";
+import SpotlightCard from "@/components/SpotlightCard";
+import ShinyText from "@/components/ShinyText";
 import { starButton } from "@/components/StarBorder/presets";
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -48,6 +50,18 @@ function ProjectCard({
       )}
       onClick={onToggle}
     >
+      <SpotlightCard
+        spotlightColor="rgba(255, 45, 85, 0.9)"
+        borderGlow={0.9}
+        proximity={120}
+        className="rounded-[inherit]! p-0!"
+        style={
+          {
+            "--spotlight-card-surface": "transparent",
+            "--spotlight-card-shadow": "none",
+          } as React.CSSProperties
+        }
+      >
       <div className="relative aspect-3/4 w-full overflow-hidden bg-white/5">
         {/* Editorial index */}
         <span
@@ -195,6 +209,7 @@ function ProjectCard({
           </div>
         </div>
       </div>
+      </SpotlightCard>
     </motion.article>
   );
 }
@@ -363,8 +378,14 @@ export function Work() {
             viewport={{ once: true, amount: 0.4 }}
             transition={{ duration: 0.7, ease }}
           >
-            <p className="text-sm font-medium text-accent md:text-base">
-              {workCopy.eyebrow}
+            <p className="text-sm font-medium md:text-base">
+              <ShinyText
+                text={workCopy.eyebrow}
+                color="#ff2d55"
+                shineColor="#ffd1db"
+                speed={3}
+                delay={1.5}
+              />
             </p>
             <h2 className="mt-4 max-w-xl text-[clamp(2.25rem,5vw,3.75rem)] font-extrabold leading-[1.05] tracking-[-0.04em] text-white">
               {workCopy.headline}
@@ -399,7 +420,9 @@ export function Work() {
         {/* Project gallery â€” slider on mobile, grid from sm up */}
         <div
           ref={scrollerRef}
-          data-lenis-prevent
+          // Touch-only: the mobile swipe carousel needs native touch, but the
+          // desktop grid must keep Lenis wheel scrolling (a full
+          // data-lenis-prevent here made the page stall while hovering cards).
           data-lenis-prevent-touch
           className="mt-16 flex touch-pan-x snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain overscroll-y-none pb-1 [-ms-overflow-style:none] [scrollbar-width:none] sm:mt-16 sm:grid sm:touch-auto sm:snap-none sm:grid-cols-2 sm:gap-5 sm:overflow-visible lg:mt-20 lg:grid-cols-3 lg:gap-6 [&::-webkit-scrollbar]:hidden"
         >

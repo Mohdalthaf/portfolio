@@ -239,7 +239,23 @@ const SpecularButton = ({
     const lineC = new Color();
     const baseC = new Color();
 
+    // Only render while on screen — several of these run per page and a
+    // constant WebGL loop each frame causes scroll jank.
+    let visible = false;
+    const io = new IntersectionObserver(([entry]) => {
+      const next = entry.isIntersecting;
+      if (next === visible) return;
+      visible = next;
+      cancelAnimationFrame(raf);
+      if (visible) {
+        last = performance.now();
+        raf = requestAnimationFrame(update);
+      }
+    });
+    io.observe(btn);
+
     const update = (now: number) => {
+      if (!visible) return;
       raf = requestAnimationFrame(update);
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
@@ -271,10 +287,9 @@ const SpecularButton = ({
       program.uniforms.uThickness.value = p.thickness * dpr;
       renderer.render({ scene: mesh });
     };
-    raf = requestAnimationFrame(update);
-
     return () => {
       cancelAnimationFrame(raf);
+      io.disconnect();
       ro.disconnect();
       window.removeEventListener("pointermove", onPointerMove);
       if (gl.canvas.parentNode === fx) fx.removeChild(gl.canvas);

@@ -1,14 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import {
-  animate,
-  motion,
-  useInView,
-  useScroll,
-  useTransform,
-} from "framer-motion";
+import { useRef, useState } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
 import TrueFocus from "@/components/TrueFocus";
+import CountUp from "@/components/CountUp";
 import { ExperienceTimeline } from "@/components/sections/experience-timeline";
 import EducationStatisticsCard from "@/components/shadcn-space/card/card-06";
 import { experience, profile, stats } from "@/lib/data";
@@ -21,28 +16,6 @@ import {
 } from "@/components/ui/dialog";
 
 type ExperienceItem = (typeof experience)[number];
-
-/** Counts from 0 to `value` once it scrolls into view. */
-function CountUp({ value }: { value: number }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.6 });
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || !inView) return;
-    const controls = animate(0, value, {
-      duration: value > 50 ? 1.8 : 1.2,
-      ease: [0.22, 1, 0.36, 1],
-      onUpdate: (v) => {
-        el.textContent = Math.round(v).toLocaleString();
-      },
-    });
-    return () => controls.stop();
-  }, [inView, value]);
-
-  // Render the final value for SSR / no-JS; the effect animates it in.
-  return <span ref={ref}>{value.toLocaleString()}</span>;
-}
 
 function ExperienceModal({
   job,
@@ -225,7 +198,11 @@ export function Resume() {
             {stats.map((stat) => (
               <div key={stat.label}>
                 <p className="text-5xl font-extrabold tracking-[-0.04em] text-white tabular-nums md:text-7xl">
-                  <CountUp value={stat.value} />
+                  <CountUp
+                    to={stat.value}
+                    duration={stat.value > 50 ? 1.8 : 1.2}
+                    separator=","
+                  />
                   <span className="text-accent">{stat.suffix}</span>
                 </p>
                 <span className="mt-5 inline-block rounded-full bg-white/[0.08] px-3 py-1.5 text-[10px] sm:mt-6 sm:px-3.5 sm:text-[11px] font-medium uppercase tracking-[0.14em] text-white/80">

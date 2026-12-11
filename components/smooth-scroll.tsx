@@ -23,12 +23,9 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
       syncTouch: false,
       touchMultiplier: 1.4,
       allowNestedScroll: true,
-      prevent: (node) =>
-        Boolean(
-          node.closest(
-            "[data-lenis-prevent],[data-lenis-prevent-touch],[data-lenis-prevent-wheel]"
-          )
-        ),
+      // Lenis natively honours data-lenis-prevent / -touch / -wheel per input
+      // type. A custom `prevent` that lumped them together disabled wheel
+      // scrolling over touch-only areas (the Projects grid).
     });
 
     window.__lenis = lenis;

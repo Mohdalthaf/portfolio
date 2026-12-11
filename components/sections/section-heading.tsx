@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import ShinyText from "@/components/ShinyText";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -36,8 +37,14 @@ export function SectionHeading({
             viewport={{ once: true }}
             transition={{ duration: 0.8, delay: 0.15, ease }}
           />
-          <p className="text-xs font-medium uppercase tracking-[0.28em] text-accent">
-            {eyebrow}
+          <p className="text-xs font-medium uppercase tracking-[0.28em]">
+            <ShinyText
+              text={eyebrow}
+              color="#ff2d55"
+              shineColor="#ffd1db"
+              speed={3}
+              delay={1.5}
+            />
           </p>
         </div>
       )}

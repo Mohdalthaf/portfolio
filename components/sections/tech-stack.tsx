@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import type { BentoCardProps } from "@/components/MagicBento";
-import { Marquee } from "@/components/shadcn-space/animations/marquee";
+import LogoLoop, { type LogoItem } from "@/components/LogoLoop";
 import { SkillIcon } from "@/components/skill-icon";
 import {
   getAllTechStackSkills,
@@ -47,31 +47,36 @@ function buildTechStackBentoCards(): BentoCardProps[] {
   }));
 }
 
-function MarqueeStrip() {
-  const skills = getAllTechStackSkills();
+const techLogos: LogoItem[] = getAllTechStackSkills().map((skill) => ({
+  title: skill,
+  ariaLabel: skill,
+  node: (
+    <span className="flex items-center gap-2.5 text-white/45 transition-colors duration-300 hover:text-white">
+      <SkillIcon
+        skill={skill}
+        className="h-5 w-5"
+        deviconClassName="text-xl leading-none"
+      />
+      <span className="whitespace-nowrap text-sm font-medium">{skill}</span>
+    </span>
+  ),
+}));
 
+function MarqueeStrip() {
   return (
     <div className="relative mt-16 overflow-hidden border-y border-white/6 py-5">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-black/80 to-transparent lg:w-24"
+      <LogoLoop
+        logos={techLogos}
+        speed={60}
+        gap={40}
+        logoHeight={24}
+        pauseOnHover
+        scaleOnHover
+        fadeOut
+        // Dragging would capture the pointer and fight page scrolling.
+        draggable={false}
+        ariaLabel="Technologies I work with"
       />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-black/80 to-transparent lg:w-24"
-      />
-
-      <Marquee className="[--duration:36s] p-0 [--gap:2.5rem]" pauseOnHover>
-        {skills.map((skill) => (
-            <div
-              key={skill}
-              className="flex shrink-0 items-center gap-2.5 text-white/45"
-            >
-              <SkillIcon skill={skill} className="h-5 w-5" deviconClassName="text-xl leading-none" />
-              <span className="whitespace-nowrap text-sm font-medium">{skill}</span>
-            </div>
-          ))}
-      </Marquee>
     </div>
   );
 }
