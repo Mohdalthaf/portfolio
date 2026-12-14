@@ -8,6 +8,88 @@
  * empty and the section is hidden.
  */
 
+/** Lighthouse colour band for a metric, exactly as PageSpeed Insights shows it. */
+export type MetricRating = "good" | "average" | "poor";
+
+export type VitalsMetric = { value: string; rating: MetricRating };
+
+/** One PageSpeed Insights run (mobile or desktop). Copy numbers from the real report. */
+export type PageSpeedRun = {
+  scores: {
+    performance: number;
+    accessibility: number;
+    bestPractices: number;
+    seo: number;
+  };
+  /** "Discover what your real users are experiencing" — Chrome UX Report field data. */
+  field: {
+    passed: boolean;
+    lcp: VitalsMetric;
+    inp: VitalsMetric;
+    cls: VitalsMetric;
+    fcp: VitalsMetric;
+    ttfb: VitalsMetric;
+  };
+  /** Lighthouse lab metrics — only add them if they come from the same run. */
+  lab?: {
+    fcp: VitalsMetric;
+    lcp: VitalsMetric;
+    tbt: VitalsMetric;
+    cls: VitalsMetric;
+    si: VitalsMetric;
+  };
+  /** Unedited screenshots of this run — the proof. Shown in order. */
+  screenshots: { label: string; src: string }[];
+};
+
+export type PerformanceReport = {
+  /** Page that was tested. */
+  url: string;
+  /** Exactly as printed at the top of the report. */
+  reportDate: string;
+  /** Link that re-runs the test, or the shared report link. */
+  reportLink: string;
+  mobile: PageSpeedRun;
+  desktop: PageSpeedRun;
+  /** What was done to get there. */
+  work: string[];
+};
+
+export type ShowcaseItem = {
+  eyebrow: string;
+  title: string;
+  text: string;
+  points: string[];
+  /** Path shown in the browser frame. */
+  path: string;
+  /** One or more screens; two or more become tabs. */
+  /** `phone: true` shows a tall mobile screenshot inside a phone frame. */
+  shots: { label: string; src: string; alt: string; phone?: boolean }[];
+  /** Optional phone screenshot overlaid on the desktop one. */
+  mobile?: { src: string; alt: string };
+};
+
+export type Responsibility = {
+  icon:
+    | "layout"
+    | "pricing"
+    | "sync"
+    | "compass"
+    | "wrench"
+    | "gauge"
+    | "toggle"
+    | "code"
+    | "sparkles"
+    | "zap"
+    | "key"
+    | "toolbox"
+    | "footer"
+    | "cart";
+  title: string;
+  text: string;
+  tags?: string[];
+};
+
 export type CaseStudy = {
   slug: string;
   title: string;
@@ -35,32 +117,352 @@ export type CaseStudy = {
   gallery: { src: string; alt: string; caption: string }[];
   learnings: string[];
   links: { live?: string | null; github?: string | null };
+  /** Optional richer sections — rendered only when present. */
+  responsibilities?: Responsibility[];
+  showcase?: ShowcaseItem[];
+  performance?: PerformanceReport;
 };
 
 export const caseStudies: CaseStudy[] = [
   {
     slug: "veeble",
     title: "Veeble Softech Website",
-    tagline: "A faster, clearer storefront for a hosting company.",
-    category: "Web Hosting · Corporate Website",
-    year: "2025",
+    tagline: "A faster, clearer storefront for a multi-region hosting company.",
+    category: "Web Hosting · Multi-region Website",
+    year: "2025 — 2026",
     role: "Frontend Developer",
     timeline: "Feb 2025 — Present",
-    platform: "Web (responsive)",
+    platform: "Web (Global + India)",
     featured: true,
     cover: "/assets/work/veeble-thumb.webp",
     preview: "/assets/work/veeble-thumb3.webp",
     summary:
-      "A complete UI/UX overhaul of Veeble's marketing site and ordering flows — modern design, better Core Web Vitals, and accessible by default.",
+      "Marketing pages, pricing UIs, an AI domain generator and campaign landing pages for a multi-region hosting site — with Core Web Vitals passing on mobile and desktop.",
     overview:
-      "Veeble sells hosting, VPS, cloud, domains and SSL to businesses in India. I rebuilt the public website and the pages that lead into ordering, modernising the visual design while making every page faster and easier to navigate.",
-    tags: ["Website", "Ordering flows", "Accessibility", "Performance"],
+      "Veeble sells hosting, VPS, dedicated servers, domains and SSL from two storefronts — Global and India. I build and maintain the marketing site and the pages that lead into ordering: interactive pricing, the ordering page, login and sign-up, deal browsing, seasonal campaigns like Black Friday, an AI domain name generator, the free Web Tools (SSL, WHOIS, DNS and latency) and the site footer. The work spans PHP templates, JavaScript and CSS in a large legacy codebase, so every change is kept small, scoped and cache-safe.",
+    tags: [
+      "Marketing site",
+      "Pricing UI",
+      "AI domain generator",
+      "Campaigns",
+      "Performance",
+      "Accessibility",
+    ],
     highlights: [
-      { value: "95+", label: "Lighthouse\nscore" },
-      { value: "WCAG", label: "Accessibility\ncompliant" },
+      { value: "99", label: "Desktop\nperformance" },
+      { value: "91", label: "Mobile\nperformance" },
+      { value: "100", label: "SEO\nscore" },
+      { value: "Passed", label: "Core Web\nVitals" },
     ],
     challenge:
-      "Hosting products are hard to compare. Visitors had to dig through dense plan tables and inconsistent pages before they could choose a product, and slow pages made that journey even longer.",
+      "Hosting products are hard to compare, and Veeble sells them in two regions with different catalogues and currencies. Prices, plan data and campaign offers had to stay in sync across Global and India, pages had to stay fast on mobile networks, and every change had to ship into a large legacy frontend without breaking unrelated pages.",
+    responsibilities: [
+      {
+        icon: "layout",
+        title: "Multi-region marketing pages",
+        text: "Built and maintained marketing pages for the Global and India sites, including seasonal campaign landing pages.",
+        tags: ["Global", "India", "Campaigns"],
+      },
+      {
+        icon: "pricing",
+        title: "Interactive pricing UIs",
+        text: "Billing-term toggles, plan comparison views and category filters for product deals.",
+        tags: ["Billing toggle", "Plan compare", "Filters"],
+      },
+      {
+        icon: "sync",
+        title: "Pricing & plan data sync",
+        text: "Updated and synchronised pricing cards and order-flow plan data across the Global and India catalogues for VPS and Windows VPS.",
+        tags: ["VPS", "Windows VPS", "Order flow"],
+      },
+      {
+        icon: "compass",
+        title: "Deal browsing UX",
+        text: "Category tabs, plan compare, and back navigation that returns users to the product category they came from.",
+        tags: ["Category tabs", "Navigation"],
+      },
+      {
+        icon: "sparkles",
+        title: "AI domain name generator",
+        text: "Describe an idea in a sentence and get brandable names with live availability and a one-click path to registration.",
+        tags: ["AI", "Availability check", "Checkout"],
+      },
+      {
+        icon: "cart",
+        title: "Ordering page",
+        text: "Plan duration with savings, server location, dedicated IP and add-ons, with an order summary that updates totals and GST as options change.",
+        tags: ["Checkout", "Add-ons", "Order summary"],
+      },
+      {
+        icon: "key",
+        title: "Login & sign-up system",
+        text: "Sign-up and log-in flows with Email OTP or password, a “last used” hint, Google sign-in, and the same flow in a site-wide modal.",
+        tags: ["Email OTP", "Google sign-in", "Modal"],
+      },
+      {
+        icon: "toolbox",
+        title: "Veeble Web Tools",
+        text: "Free SSL Checker, WHOIS Checker, DNS Lookup and Server Latency Tester, each with a clear loading state and a readable result panel.",
+        tags: ["SSL", "WHOIS", "DNS", "Latency"],
+      },
+      {
+        icon: "footer",
+        title: "Site footer",
+        text: "Contact strip, product sitemap, a quick-access Web Tools bar, server locations, company details and accepted payment methods.",
+        tags: ["Sitemap", "Tools bar", "Trust signals"],
+      },
+      {
+        icon: "wrench",
+        title: "Production header fixes",
+        text: "Fixed megamenu dropdown alignment and the Black Friday banner includes that were breaking layouts on staging and production.",
+        tags: ["Megamenu", "Banners", "Bug fixes"],
+      },
+      {
+        icon: "toggle",
+        title: "Campaign configuration",
+        text: "Sale status, product listing and coupons/discounts made configurable, so Black Friday can be switched on, off or updated without redeploying unrelated pages.",
+        tags: ["Black Friday", "Coupons", "Feature flags"],
+      },
+      {
+        icon: "zap",
+        title: "Page speed & image optimisation",
+        text: "Improved page speed and optimised images across the site — the Core Web Vitals assessment now passes on both mobile and desktop.",
+        tags: ["Core Web Vitals", "Images", "Lighthouse"],
+      },
+      {
+        icon: "code",
+        title: "Legacy codebase, safe changes",
+        text: "Worked across PHP templates, JavaScript behaviour and CSS in a large legacy frontend, keeping changes scoped and cache-safe for deployments.",
+        tags: ["PHP", "JavaScript", "CSS"],
+      },
+    ],
+    showcase: [
+      {
+        eyebrow: "AI · Domains",
+        title: "AI domain name generator",
+        text: "Most hosting journeys start with a name. Instead of guessing names one by one, visitors describe their business in a sentence and get short, brandable domains with availability already checked.",
+        points: [
+          "Three-step flow: describe, generate, register",
+          "Suggestions across .in, .co.in, .net.in and more, each with a reason",
+          "Availability badge and a direct “Register Domain” action on every card",
+        ],
+        path: "/in/AI-domain-name-generator-and-checker/",
+        shots: [
+          {
+            label: "Describe",
+            src: "/assets/work/veeble/ai-generator.webp",
+            alt: "Veeble AI domain name generator with the describe, generate and register steps",
+          },
+          {
+            label: "Results",
+            src: "/assets/work/veeble/ai-results.webp",
+            alt: "AI-generated domain suggestions for an organic coffee roastery, each marked available",
+          },
+        ],
+      },
+      {
+        eyebrow: "Checkout",
+        title: "Ordering page",
+        text: "The step between choosing a plan and paying. Visitors configure the plan on the left while the order summary on the right updates the price, savings and tax as they go.",
+        points: [
+          "Plan duration selector showing the monthly price and the saving",
+          "Server location, dedicated IP and add-ons as clear, selectable cards",
+          "Live order summary with subtotal, GST and total; a sticky summary on mobile",
+        ],
+        path: "/in/cpanel-hosting/order/",
+        shots: [
+          {
+            label: "Configure",
+            src: "/assets/work/veeble/order.webp",
+            alt: "cPanel hosting order page with plan duration, server location and order summary",
+          },
+          {
+            label: "Add-ons",
+            src: "/assets/work/veeble/order-addons.webp",
+            alt: "Order page add-ons such as website protection, website builder and SSL certificate",
+          },
+          {
+            label: "Mobile",
+            src: "/assets/work/veeble/order-mobile.webp",
+            alt: "Order page on mobile with a sticky order summary and Add to Cart button",
+            phone: true,
+          },
+        ],
+      },
+      {
+        eyebrow: "Pricing",
+        title: "Billing-term pricing toggle",
+        text: "Plan cards answer the main questions — price, specs and savings — without opening another page. The billing switch updates every card at once and shows the saving for each term.",
+        points: [
+          "Monthly, yearly and 2-year terms with the saving on each tab",
+          "Plan data kept in sync across the Global and India catalogues",
+          "Same component on desktop and a stacked layout on mobile",
+        ],
+        path: "/in/vps-hosting/",
+        shots: [
+          {
+            label: "Desktop",
+            src: "/assets/work/veeble/vps-pricing.webp",
+            alt: "VPS hosting plan cards with a Monthly, Yearly and 2 Years billing toggle",
+          },
+          {
+            label: "Mobile",
+            src: "/assets/work/veeble/vps-mobile.webp",
+            alt: "VPS pricing toggle and plan card on mobile",
+            phone: true,
+          },
+        ],
+      },
+      {
+        eyebrow: "Tools",
+        title: "Veeble Web Tools",
+        text: "Four free tools that help visitors check a domain or pick a data centre before they buy — each one follows the same pattern: enter a domain, see a loading state, read a clear result.",
+        points: [
+          "SSL Checker: certificate type, issuer and expiry at a glance",
+          "WHOIS Checker and DNS Lookup: records grouped and explained in plain words",
+          "Server Latency Tester: loading on the button, then location and average latency",
+        ],
+        path: "/in/tools/",
+        shots: [
+          {
+            label: "All tools",
+            src: "/assets/work/veeble/tools.webp",
+            alt: "Veeble Web Tools page with SSL Checker, WHOIS Checker, Server Latency Tester and DNS Lookup",
+          },
+          {
+            label: "SSL",
+            src: "/assets/work/veeble/ssl-checker.webp",
+            alt: "SSL Checker result for veeble.com showing the domain is protected",
+          },
+          {
+            label: "WHOIS",
+            src: "/assets/work/veeble/whois-checker.webp",
+            alt: "WHOIS Checker result for veeble.com showing the host is operational",
+          },
+          {
+            label: "DNS",
+            src: "/assets/work/veeble/dns-lookup.webp",
+            alt: "DNS Lookup result for veeble.com with record counts and A/AAAA records",
+          },
+          {
+            label: "Latency",
+            src: "/assets/work/veeble/latency-tester.webp",
+            alt: "Latency test completed for Mumbai, India showing an average of 60.5 ms",
+          },
+        ],
+      },
+      {
+        eyebrow: "Accounts",
+        title: "Login & sign-up",
+        text: "One flow for new and returning customers: switch between sign up and log in, choose Email OTP or a password, or continue with Google.",
+        points: [
+          "Email OTP or password, with a “Last used” hint on the method chosen before",
+          "Google sign-in alongside email",
+          "The same flow on a full page and in a modal on every page",
+        ],
+        path: "/in/welcome/#login",
+        shots: [
+          {
+            label: "Log in",
+            src: "/assets/work/veeble/login.webp",
+            alt: "Veeble log in page with Email OTP and password options and Google sign-in",
+          },
+          {
+            label: "Sign up",
+            src: "/assets/work/veeble/signup.webp",
+            alt: "Veeble create account screen with email OTP and Google sign-up",
+          },
+          {
+            label: "Mobile",
+            src: "/assets/work/veeble/login-mobile.webp",
+            alt: "Veeble log in on mobile",
+            phone: true,
+          },
+        ],
+      },
+      {
+        eyebrow: "Campaigns",
+        title: "Deals & campaign pages",
+        text: "Deal pages group offers by product, and the campaign setup lets the team turn a sale on or off, change listed products and update coupons without touching unrelated pages.",
+        points: [
+          "Category tabs and plan compare for browsing deals",
+          "Back navigation returns visitors to the category they came from",
+          "Sale status, product listing and coupons driven by configuration",
+        ],
+        path: "/in/web-hosting-deals/",
+        shots: [
+          {
+            label: "Deals",
+            src: "/assets/work/veeble/deals.webp",
+            alt: "Best web hosting discounts and deals page with coupon cards",
+          },
+        ],
+      },
+      {
+        eyebrow: "Navigation",
+        title: "Header & footer",
+        text: "A large catalogue needs navigation that holds together on every page. I fixed production issues in the header megamenu and built the footer that ties the whole site together.",
+        points: [
+          "Megamenu dropdowns aligned; Black Friday banner includes fixed",
+          "Footer with contact strip, product sitemap and a Web Tools quick bar",
+          "Server locations, company details and payment methods as trust signals",
+        ],
+        path: "/in/",
+        shots: [
+          {
+            label: "Megamenu",
+            src: "/assets/work/veeble/megamenu.webp",
+            alt: "Veeble header with the VPS megamenu open",
+          },
+          {
+            label: "Footer",
+            src: "/assets/work/veeble/footer.webp",
+            alt: "Veeble footer with contact links, sitemap columns and the Web Tools bar",
+          },
+        ],
+      },
+    ],
+    performance: {
+      url: "https://www.veeble.com/in/",
+      reportDate: "Dec 14, 2026, 1:18:41 PM",
+      reportLink:
+        "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fwww.veeble.com%2Fin%2F",
+      mobile: {
+        scores: { performance: 91, accessibility: 95, bestPractices: 92, seo: 100 },
+        field: {
+          passed: true,
+          lcp: { value: "2.4 s", rating: "good" },
+          inp: { value: "196 ms", rating: "good" },
+          cls: { value: "0", rating: "good" },
+          fcp: { value: "2.1 s", rating: "average" },
+          ttfb: { value: "1.6 s", rating: "average" },
+        },
+        screenshots: [
+          { label: "Core Web Vitals", src: "/assets/work/veeble/pagespeed-mobile-vitals.webp" },
+          { label: "Scores", src: "/assets/work/veeble/pagespeed-mobile.webp" },
+        ],
+      },
+      desktop: {
+        scores: { performance: 99, accessibility: 95, bestPractices: 96, seo: 100 },
+        field: {
+          passed: true,
+          lcp: { value: "1.5 s", rating: "good" },
+          inp: { value: "66 ms", rating: "good" },
+          cls: { value: "0.01", rating: "good" },
+          fcp: { value: "1.3 s", rating: "good" },
+          ttfb: { value: "1 s", rating: "average" },
+        },
+        screenshots: [
+          { label: "Core Web Vitals", src: "/assets/work/veeble/pagespeed-desktop-vitals.webp" },
+          { label: "Scores", src: "/assets/work/veeble/pagespeed-desktop.webp" },
+        ],
+      },
+      work: [
+        "Image optimisation across the site",
+        "Page-speed improvements on key landing and product pages",
+        "Scoped, cache-safe frontend changes so fixes reach visitors straight after deploy",
+      ],
+    },
     insights: [
       {
         title: "Decisions happen on the plan cards",
@@ -95,10 +497,16 @@ export const caseStudies: CaseStudy[] = [
     ],
     stack: [
       { group: "Frontend", items: ["JavaScript", "HTML", "CSS", "Tailwind CSS"] },
+      { group: "Templates", items: ["PHP"] },
       { group: "Integration", items: ["REST APIs"] },
       { group: "Quality", items: ["Lighthouse"] },
     ],
     gallery: [
+      {
+        src: "/assets/work/veeble/home-hero.webp",
+        alt: "Veeble India homepage hero on desktop",
+        caption: "Veeble India homepage",
+      },
       {
         src: "/assets/work/veeble-thumb3.webp",
         alt: "Veeble domain search landing page on desktop and mobile",
@@ -119,6 +527,8 @@ export const caseStudies: CaseStudy[] = [
       "Performance budgets are easiest to keep when they're set before the first component is built.",
       "Accessibility fixes made early cost minutes; the same fixes late cost days.",
       "Consistent page templates let a small team ship many product pages without the design drifting.",
+      "In a large legacy codebase, small scoped and cache-safe changes ship faster than big rewrites — and break nothing else.",
+      "Putting campaign switches in configuration means a sale can go live or end without a risky deploy.",
     ],
     links: { live: "https://www.veeble.com/in/", github: null },
   },

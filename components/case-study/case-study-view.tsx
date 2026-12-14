@@ -7,6 +7,10 @@ import { ArrowRight, ArrowUpRight, Github, Globe } from "lucide-react";
 import type { CaseStudy } from "@/lib/case-studies";
 import { SkillIcon } from "@/components/skill-icon";
 import { cn } from "@/lib/utils";
+import CountUp from "@/components/CountUp";
+import { ResponsibilityGrid } from "./responsibility-grid";
+import { FeatureShowcase } from "./feature-showcase";
+import { PerformanceReport } from "./performance-report";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -66,6 +70,23 @@ function Block({
         {children}
       </div>
     </section>
+  );
+}
+
+/** Counts up numeric highlights ("99", "500+", "+25%"); leaves words alone. */
+function HighlightValue({ value }: { value: string }) {
+  const match = value.match(/^([+-]?)(\d+(?:\.\d+)?)(.*)$/);
+  if (!match) return <>{value}</>;
+  const [, prefix, num, suffix] = match;
+  const decimals = num.includes(".") ? num.split(".")[1].length : 0;
+  return (
+    <CountUp
+      to={Number(num)}
+      prefix={prefix}
+      suffix={suffix}
+      decimals={decimals}
+      duration={1.4}
+    />
   );
 }
 
@@ -202,18 +223,25 @@ export function CaseStudyView({
       {study.highlights.length > 0 && (
         <Reveal className="mb-4">
           <div
-            className="grid overflow-hidden rounded-2xl border border-white/10 bg-white/2"
-            style={{
-              gridTemplateColumns: `repeat(${study.highlights.length}, minmax(0, 1fr))`,
-            }}
+            className={cn(
+              "grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10",
+              study.highlights.length >= 4 && "grid-cols-2 md:grid-cols-4"
+            )}
+            style={
+              study.highlights.length < 4
+                ? {
+                    gridTemplateColumns: `repeat(${study.highlights.length}, minmax(0, 1fr))`,
+                  }
+                : undefined
+            }
           >
             {study.highlights.map((h) => (
               <div
                 key={h.label}
-                className="border-r border-white/10 px-5 py-7 last:border-r-0 md:px-8 md:py-9"
+                className="bg-[#0a0a0c] px-5 py-7 md:px-8 md:py-9"
               >
-                <p className="text-3xl font-extrabold tracking-[-0.04em] text-white md:text-5xl">
-                  {h.value}
+                <p className="text-3xl font-extrabold tabular-nums tracking-[-0.04em] text-white md:text-5xl">
+                  <HighlightValue value={h.value} />
                 </p>
                 <p className="mt-3 whitespace-pre-line text-[11px] uppercase leading-snug tracking-[0.18em] text-white/45">
                   {h.label}
@@ -252,16 +280,33 @@ export function CaseStudyView({
         </Reveal>
       </Block>
 
+      {/* ── Responsibilities (replaces Key features when present) ── */}
+      {study.responsibilities?.length ? (
+        <Block index={n()} label="What I worked on" title="Ownership across the site">
+          <ResponsibilityGrid items={study.responsibilities} />
+        </Block>
+      ) : null}
+
+      {/* ── Feature showcase ─────────────────────────────── */}
+      {study.showcase?.length ? (
+        <Block index={n()} label="Feature showcase" title="Built, shipped and in use">
+          <FeatureShowcase items={study.showcase} />
+        </Block>
+      ) : null}
+
+      {/* ── Performance report ───────────────────────────── */}
+      {study.performance && (
+        <Block index={n()} label="Performance" title="Fast where it counts — and verifiable">
+          <PerformanceReport report={study.performance} />
+        </Block>
+      )}
+
       {/* ── Insights ─────────────────────────────────────── */}
       <Block index={n()} label="Insights" title="What shaped the decisions">
         <div className="grid gap-4 md:grid-cols-3">
           {study.insights.map((insight, i) => (
             <Reveal key={insight.title} delay={i * 0.08}>
-              <div className="group relative h-full overflow-hidden rounded-2xl border border-white/10 bg-linear-to-b from-white/5 to-transparent p-6 transition-colors duration-500 hover:border-accent/40">
-                <span
-                  aria-hidden
-                  className="absolute inset-x-6 top-0 h-px origin-left scale-x-0 bg-linear-to-r from-accent to-transparent transition-transform duration-700 group-hover:scale-x-100"
-                />
+              <div className="group relative h-full overflow-hidden rounded-2xl border border-white/10 bg-linear-to-b from-white/5 to-transparent p-6 transition-[border-color,background-color] duration-500 hover:border-accent/40 hover:from-accent/8">
                 <p className="text-sm font-semibold tabular-nums text-accent">
                   {String(i + 1).padStart(2, "0")}
                 </p>
@@ -278,6 +323,7 @@ export function CaseStudyView({
       </Block>
 
       {/* ── Key features ─────────────────────────────────── */}
+      {!study.responsibilities?.length && (
       <Block index={n()} label="Key features" title="What I built">
         <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
           {study.features.map((feature, i) => (
@@ -300,6 +346,7 @@ export function CaseStudyView({
           ))}
         </div>
       </Block>
+      )}
 
       {/* ── Tech stack ───────────────────────────────────── */}
       <Block index={n()} label="Technologies">
