@@ -114,7 +114,8 @@ export type CaseStudy = {
   insights: { title: string; text: string }[];
   features: { title: string; text: string }[];
   stack: { group: string; items: string[] }[];
-  gallery: { src: string; alt: string; caption: string }[];
+  /** phone: a tall mobile screenshot, shown in a phone frame. */
+  gallery: { src: string; alt: string; caption: string; phone?: boolean }[];
   learnings: string[];
   links: { live?: string | null; github?: string | null };
   /** Optional richer sections — rendered only when present. */
@@ -521,6 +522,65 @@ export const caseStudies: CaseStudy[] = [
         src: "/assets/work/veeble-thumb.webp",
         alt: "Veeble managed hosting homepage",
         caption: "Managed hosting homepage",
+      },
+      {
+        src: "/assets/work/veeble/pricing-cpanel.webp",
+        alt: "cPanel hosting pricing cards with Monthly, Yearly and 3 Years billing toggle",
+        caption: "cPanel hosting — billing toggle and plan cards",
+      },
+      {
+        src: "/assets/work/veeble/pricing-windows-vps.webp",
+        alt: "Windows VPS pricing cards for Lite, Plus, Pro and Max plans",
+        caption: "Windows VPS — four-tier pricing cards",
+      },
+      {
+        src: "/assets/work/veeble/pricing-email.webp",
+        alt: "Email hosting plan cards with Monthly and Annually toggle",
+        caption: "Email hosting plans",
+      },
+      {
+        src: "/assets/work/veeble/pricing-domains.webp",
+        alt: "Domain name pricing table for .com, .net, .org, .in and .co.in",
+        caption: "Domain pricing table",
+      },
+      {
+        src: "/assets/work/veeble/order.webp",
+        alt: "cPanel hosting ordering page with plan duration, location and order summary",
+        caption: "Ordering page — configure your plan",
+      },
+      {
+        src: "/assets/work/veeble/order-addons.webp",
+        alt: "Ordering page add-ons section with order summary and GST",
+        caption: "Ordering page — add-ons and live order summary",
+      },
+      {
+        src: "/assets/work/veeble/login.webp",
+        alt: "Veeble login page with Email OTP and password options",
+        caption: "Login — Email OTP or password",
+      },
+      {
+        src: "/assets/work/veeble/pricing-cpanel-mobile.webp",
+        alt: "cPanel hosting pricing cards on mobile",
+        caption: "Pricing cards — mobile",
+        phone: true,
+      },
+      {
+        src: "/assets/work/veeble/order-mobile.webp",
+        alt: "Ordering page on mobile",
+        caption: "Ordering page — mobile",
+        phone: true,
+      },
+      {
+        src: "/assets/work/veeble/login-mobile.webp",
+        alt: "Login page on mobile",
+        caption: "Login — mobile",
+        phone: true,
+      },
+      {
+        src: "/assets/work/veeble/home-mobile.webp",
+        alt: "Veeble India homepage on mobile",
+        caption: "Homepage — mobile",
+        phone: true,
       },
     ],
     learnings: [

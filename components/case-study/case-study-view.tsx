@@ -11,6 +11,7 @@ import CountUp from "@/components/CountUp";
 import { ResponsibilityGrid } from "./responsibility-grid";
 import { FeatureShowcase } from "./feature-showcase";
 import { PerformanceReport } from "./performance-report";
+import { SectionNav, type NavSection } from "./section-nav";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -38,18 +39,23 @@ function Reveal({
 
 /** Two-column editorial block: numbered label on the left, content on the right. */
 function Block({
+  id,
   index,
   label,
   title,
   children,
 }: {
+  id: string;
   index: number;
   label: string;
   title?: string;
   children: ReactNode;
 }) {
   return (
-    <section className="grid gap-6 border-t border-white/10 py-14 md:py-20 lg:grid-cols-[14rem_1fr] lg:gap-16">
+    <section
+      id={id}
+      className="scroll-mt-24 border-t border-white/10 py-14 md:py-20"
+    >
       <Reveal>
         <p className="flex items-center gap-3 text-xs font-medium uppercase tracking-[0.28em] text-accent">
           <span className="text-white/35 tabular-nums">
@@ -59,7 +65,7 @@ function Block({
           {label}
         </p>
       </Reveal>
-      <div className="min-w-0">
+      <div className="mt-6 min-w-0">
         {title && (
           <Reveal>
             <h2 className="mb-8 max-w-3xl text-[clamp(1.6rem,3vw,2.4rem)] font-bold leading-[1.15] tracking-[-0.03em] text-white">
@@ -127,8 +133,28 @@ export function CaseStudyView({
   study: CaseStudy;
   next: CaseStudy;
 }) {
-  let section = 0;
-  const n = () => ++section;
+  const sections: NavSection[] = [
+    { id: "overview", label: "Overview", group: "The brief" },
+    { id: "challenge", label: "The challenge", group: "The brief" },
+    ...(study.responsibilities?.length
+      ? [{ id: "worked-on", label: "What I worked on", group: "The work" }]
+      : [{ id: "features", label: "Key features", group: "The work" }]),
+    ...(study.showcase?.length
+      ? [{ id: "showcase", label: "Feature showcase", group: "The work" }]
+      : []),
+    ...(study.performance
+      ? [{ id: "performance", label: "Performance", group: "The work" }]
+      : []),
+    { id: "insights", label: "Insights", group: "Behind the work" },
+    { id: "technologies", label: "Technologies", group: "Behind the work" },
+    { id: "screens", label: "Screens", group: "Behind the work" },
+    { id: "learnings", label: "Learnings", group: "Behind the work" },
+  ];
+  const block = (id: string) => ({
+    id,
+    index: sections.findIndex((s) => s.id === id) + 1,
+    label: sections.find((s) => s.id === id)?.label ?? id,
+  });
 
   return (
     <article className="mx-auto w-full max-w-6xl px-6 md:px-10">
@@ -252,8 +278,15 @@ export function CaseStudyView({
         </Reveal>
       )}
 
+      <div className="lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-14">
+        <aside className="hidden border-t border-white/10 pt-14 md:pt-20 lg:block">
+          <div className="sticky top-24">
+            <SectionNav sections={sections} />
+          </div>
+        </aside>
+        <div className="min-w-0">
       {/* ── Overview ─────────────────────────────────────── */}
-      <Block index={n()} label="Overview">
+      <Block {...block("overview")}>
         <Reveal>
           <p className="max-w-3xl text-base leading-relaxed text-white/70 md:text-lg">
             {study.overview}
@@ -272,9 +305,9 @@ export function CaseStudyView({
       </Block>
 
       {/* ── Challenge ────────────────────────────────────── */}
-      <Block index={n()} label="The challenge">
+      <Block {...block("challenge")}>
         <Reveal>
-          <p className="max-w-3xl border-l-2 border-accent pl-6 text-[clamp(1.2rem,2.2vw,1.65rem)] font-semibold leading-snug tracking-tight text-white">
+          <p className="max-w-3xl border-l-2 border-accent pl-6 text-[clamp(1.2rem,2.2vw,1.65rem)] font-semibold leading-snug tracking-tight text-white/70">
             {study.challenge}
           </p>
         </Reveal>
@@ -282,49 +315,28 @@ export function CaseStudyView({
 
       {/* ── Responsibilities (replaces Key features when present) ── */}
       {study.responsibilities?.length ? (
-        <Block index={n()} label="What I worked on" title="Ownership across the site">
+        <Block {...block("worked-on")} title="Ownership across the site">
           <ResponsibilityGrid items={study.responsibilities} />
         </Block>
       ) : null}
 
       {/* ── Feature showcase ─────────────────────────────── */}
       {study.showcase?.length ? (
-        <Block index={n()} label="Feature showcase" title="Built, shipped and in use">
+        <Block {...block("showcase")} title="Built, shipped and in use">
           <FeatureShowcase items={study.showcase} />
         </Block>
       ) : null}
 
       {/* ── Performance report ───────────────────────────── */}
       {study.performance && (
-        <Block index={n()} label="Performance" title="Fast where it counts — and verifiable">
+        <Block {...block("performance")} title="Fast where it counts — and verifiable">
           <PerformanceReport report={study.performance} />
         </Block>
       )}
 
-      {/* ── Insights ─────────────────────────────────────── */}
-      <Block index={n()} label="Insights" title="What shaped the decisions">
-        <div className="grid gap-4 md:grid-cols-3">
-          {study.insights.map((insight, i) => (
-            <Reveal key={insight.title} delay={i * 0.08}>
-              <div className="group relative h-full overflow-hidden rounded-2xl border border-white/10 bg-linear-to-b from-white/5 to-transparent p-6 transition-[border-color,background-color] duration-500 hover:border-accent/40 hover:from-accent/8">
-                <p className="text-sm font-semibold tabular-nums text-accent">
-                  {String(i + 1).padStart(2, "0")}
-                </p>
-                <h3 className="mt-4 text-lg font-semibold leading-snug tracking-tight text-white">
-                  {insight.title}
-                </h3>
-                <p className="mt-3 text-sm leading-relaxed text-white/55">
-                  {insight.text}
-                </p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </Block>
-
       {/* ── Key features ─────────────────────────────────── */}
       {!study.responsibilities?.length && (
-      <Block index={n()} label="Key features" title="What I built">
+      <Block {...block("features")} title="What I built">
         <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
           {study.features.map((feature, i) => (
             <Reveal key={feature.title} delay={i * 0.05}>
@@ -348,8 +360,29 @@ export function CaseStudyView({
       </Block>
       )}
 
+      {/* ── Insights ─────────────────────────────────────── */}
+      <Block {...block("insights")} title="What shaped the decisions">
+        <div className="grid gap-4 md:grid-cols-3">
+          {study.insights.map((insight, i) => (
+            <Reveal key={insight.title} delay={i * 0.08}>
+              <div className="group relative h-full overflow-hidden rounded-2xl border border-white/10 bg-linear-to-b from-white/5 to-transparent p-6 transition-[border-color,background-color] duration-500 hover:border-accent/40 hover:from-accent/8">
+                <p className="text-sm font-semibold tabular-nums text-accent">
+                  {String(i + 1).padStart(2, "0")}
+                </p>
+                <h3 className="mt-4 text-lg font-semibold leading-snug tracking-tight text-white">
+                  {insight.title}
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-white/55">
+                  {insight.text}
+                </p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </Block>
+
       {/* ── Tech stack ───────────────────────────────────── */}
-      <Block index={n()} label="Technologies">
+      <Block {...block("technologies")}>
         <div className="divide-y divide-white/10 overflow-hidden rounded-2xl border border-white/10">
           {study.stack.map((group, i) => (
             <Reveal key={group.group} delay={i * 0.05}>
@@ -381,48 +414,87 @@ export function CaseStudyView({
       </Block>
 
       {/* ── Screens ──────────────────────────────────────── */}
-      <Block index={n()} label="Screens" title="A closer look">
-        <div className="grid gap-5 sm:grid-cols-2">
-          {study.gallery.map((shot, i) => (
-            <Reveal
-              key={shot.src}
-              delay={(i % 2) * 0.06}
-              className={cn(i === 0 && "sm:col-span-2")}
-            >
-              <figure>
-                <a
-                  href={shot.src}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group block overflow-hidden rounded-2xl bg-white/5 ring-1 ring-white/10 transition-shadow duration-500 hover:ring-accent/40"
-                  aria-label={`Open full-size: ${shot.caption}`}
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={shot.src}
-                    alt={shot.alt}
-                    loading="lazy"
-                    decoding="async"
-                    className={cn(
-                      "w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]",
-                      i === 0 ? "aspect-video" : "aspect-4/3"
-                    )}
-                  />
-                </a>
-                <figcaption className="mt-3 flex items-center gap-2 text-xs text-white/45">
-                  <span className="tabular-nums text-accent">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  {shot.caption}
-                </figcaption>
-              </figure>
-            </Reveal>
-          ))}
-        </div>
+      <Block {...block("screens")} title="A closer look">
+        {(() => {
+          const desktop = study.gallery.filter((shot) => !shot.phone);
+          const phones = study.gallery.filter((shot) => shot.phone);
+          const caption = (n: number, text: string) => (
+            <figcaption className="mt-3 flex items-center gap-2 text-xs text-white/45">
+              <span className="tabular-nums text-accent">
+                {String(n).padStart(2, "0")}
+              </span>
+              {text}
+            </figcaption>
+          );
+          return (
+            <>
+              <div className="grid gap-5 sm:grid-cols-2">
+                {desktop.map((shot, i) => (
+                  <Reveal
+                    key={shot.src}
+                    delay={(i % 2) * 0.06}
+                    className={cn(i === 0 && "sm:col-span-2")}
+                  >
+                    <figure>
+                      <a
+                        href={shot.src}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group block overflow-hidden rounded-2xl bg-white/5 ring-1 ring-white/10 transition-shadow duration-500 hover:ring-accent/40"
+                        aria-label={`Open full-size: ${shot.caption}`}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={shot.src}
+                          alt={shot.alt}
+                          loading="lazy"
+                          decoding="async"
+                          className={cn(
+                            "w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.02]",
+                            i === 0 ? "aspect-video" : "aspect-16/10"
+                          )}
+                        />
+                      </a>
+                      {caption(i + 1, shot.caption)}
+                    </figure>
+                  </Reveal>
+                ))}
+              </div>
+
+              {phones.length > 0 && (
+                <div className="mt-10 grid grid-cols-2 gap-5 sm:grid-cols-4">
+                  {phones.map((shot, i) => (
+                    <Reveal key={shot.src} delay={i * 0.06}>
+                      <figure>
+                        <a
+                          href={shot.src}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="group block overflow-hidden rounded-[1.6rem] border-[5px] border-[#1b1b1f] bg-black ring-1 ring-white/15 transition-shadow duration-500 hover:ring-accent/50"
+                          aria-label={`Open full-size: ${shot.caption}`}
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={shot.src}
+                            alt={shot.alt}
+                            loading="lazy"
+                            decoding="async"
+                            className="aspect-9/19 w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                          />
+                        </a>
+                        {caption(desktop.length + i + 1, shot.caption)}
+                      </figure>
+                    </Reveal>
+                  ))}
+                </div>
+              )}
+            </>
+          );
+        })()}
       </Block>
 
       {/* ── Learnings ────────────────────────────────────── */}
-      <Block index={n()} label="Learnings" title="What I'd take to the next project">
+      <Block {...block("learnings")} title="What I'd take to the next project">
         <ol className="space-y-5">
           {study.learnings.map((learning, i) => (
             <Reveal key={learning} delay={i * 0.05}>
@@ -438,6 +510,9 @@ export function CaseStudyView({
           ))}
         </ol>
       </Block>
+
+        </div>
+      </div>
 
       {/* ── Next project ─────────────────────────────────── */}
       <Link

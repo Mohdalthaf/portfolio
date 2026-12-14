@@ -22,7 +22,7 @@ import type {
   VitalsMetric,
 } from "@/lib/case-studies";
 import { cn } from "@/lib/utils";
-import { PillTabsList, PillTabsTrigger } from "./pill-tabs";
+import { SegmentSwitch } from "./pill-tabs";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -325,8 +325,9 @@ function RunPanel({
 }
 
 export function PerformanceReport({ report }: { report: Report }) {
+  const [device, setDevice] = useState("mobile");
   return (
-    <Tabs defaultValue="mobile" className="gap-5">
+    <Tabs value={device} onValueChange={setDevice} className="gap-5">
       <div className="flex flex-col gap-5 rounded-3xl border border-accent/25 bg-accent/5 p-5 md:flex-row md:items-center md:justify-between md:p-6">
         <div className="min-w-0 space-y-2">
           <p className="inline-flex items-center gap-2 rounded-full bg-[#0cce6b]/12 px-3 py-1 text-xs font-semibold text-[#0cce6b]">
@@ -347,16 +348,16 @@ export function PerformanceReport({ report }: { report: Report }) {
             <span className="truncate">{report.url}</span>
           </a>
         </div>
-        <PillTabsList aria-label="Report device" className="self-start md:self-center">
-          <PillTabsTrigger value="mobile">
-            <Smartphone className="h-3.5 w-3.5" />
-            Mobile
-          </PillTabsTrigger>
-          <PillTabsTrigger value="desktop">
-            <Monitor className="h-3.5 w-3.5" />
-            Desktop
-          </PillTabsTrigger>
-        </PillTabsList>
+        <SegmentSwitch
+          label="Report device"
+          className="shrink-0 self-start md:self-center"
+          value={device}
+          onChange={setDevice}
+          options={[
+            { value: "mobile", label: "Mobile", icon: <Smartphone className="h-3.5 w-3.5" /> },
+            { value: "desktop", label: "Desktop", icon: <Monitor className="h-3.5 w-3.5" /> },
+          ]}
+        />
       </div>
 
       <TabsContent value="mobile">

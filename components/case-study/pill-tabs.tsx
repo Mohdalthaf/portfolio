@@ -1,40 +1,61 @@
 "use client";
 
-import type { ComponentProps } from "react";
-import { TabsList, TabsTrigger } from "@/components/ui/tabs";
+import type { ReactNode } from "react";
+import RubberSegment from "@/components/RubberSegment";
 import { cn } from "@/lib/utils";
 
-/** shadcn Tabs restyled as dark pills to match the portfolio. */
-export function PillTabsList({
-  className,
-  ...props
-}: ComponentProps<typeof TabsList>) {
-  return (
-    <TabsList
-      className={cn(
-        "h-auto max-w-full flex-wrap justify-start gap-1 rounded-3xl border border-white/10 bg-white/4 p-1 group-data-[orientation=horizontal]/tabs:h-auto",
-        className
-      )}
-      {...props}
-    />
-  );
-}
+export type SegmentOption = { value: string; label: ReactNode; icon?: ReactNode };
 
-export function PillTabsTrigger({
+/**
+ * React Bits Rubber Segment in the site's dark + red style. It only picks the
+ * value; pair it with a controlled <Tabs value={…}> so the TabsContent panels follow.
+ */
+export function SegmentSwitch({
+  options,
+  value,
+  onChange,
+  label,
+  size = "md",
   className,
-  ...props
-}: ComponentProps<typeof TabsTrigger>) {
+}: {
+  options: SegmentOption[];
+  value: string;
+  onChange: (value: string) => void;
+  label: string;
+  size?: "sm" | "md";
+  className?: string;
+}) {
   return (
-    <TabsTrigger
+    // Scrolls sideways on very narrow screens instead of overflowing.
+    <div
       className={cn(
-        "h-auto cursor-pointer rounded-full border-0 px-4 py-1.5 text-xs font-medium text-white/55 after:hidden hover:text-white",
-        // Replace the outside focus outline/ring (it doubled up with the active pill) with a subtle inset ring.
-        "outline-none! focus-visible:outline-none! focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-white/40",
-        "data-[state=active]:bg-accent data-[state=active]:text-white data-[state=active]:shadow-[0_8px_24px_-10px_rgba(255,45,85,0.9)]",
-        "dark:text-white/55 dark:hover:text-white dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-accent dark:data-[state=active]:text-white",
+        "max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         className
       )}
-      {...props}
-    />
+    >
+      <RubberSegment
+        items={options}
+        value={value}
+        onChange={(next) => onChange(next)}
+        aria-label={label}
+        size={size}
+        radius={999}
+        inset={4}
+        equalSlots={false}
+        trackColor="rgba(255,255,255,0.05)"
+        thumbColor="#ff2d55"
+        textColor="#ffffff"
+        activeTextColor="#ffffff"
+        // An inset ring instead of a border, so the thumb measurements stay exact.
+        // Height/padding override the component's presets (its CSS vars are inline, hence !).
+        className={cn(
+          // Same gap on the buttons' grid and the thumb overlay's grid (its direct child div).
+          "min-w-max gap-1 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)] [&>div]:gap-1",
+          size === "sm"
+            ? "[--rs-h:36px]! [--rs-pad:12px]! sm:[--rs-h:38px]! sm:[--rs-pad:18px]!"
+            : "[--rs-h:42px]! [--rs-pad:20px]!"
+        )}
+      />
+    </div>
   );
 }

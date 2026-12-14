@@ -7,7 +7,7 @@ import { Tabs as TabsPrimitive } from "radix-ui";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import type { ShowcaseItem } from "@/lib/case-studies";
 import { cn } from "@/lib/utils";
-import { PillTabsList, PillTabsTrigger } from "./pill-tabs";
+import { SegmentSwitch } from "./pill-tabs";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -57,6 +57,7 @@ function Shot({ src, alt, phone }: { src: string; alt: string; phone?: boolean }
 /** Screenshot(s) inside a minimal browser frame, with an optional phone overlay. */
 function BrowserFrame({ item }: { item: ShowcaseItem }) {
   const multi = item.shots.length > 1;
+  const [shot, setShot] = useState(item.shots[0].label);
 
   const frame = (
     <div className="overflow-hidden rounded-2xl border border-white/12 bg-[#111114] shadow-[0_40px_100px_-40px_rgba(0,0,0,0.9)]">
@@ -90,14 +91,14 @@ function BrowserFrame({ item }: { item: ShowcaseItem }) {
       />
       <div className="relative">
         {multi ? (
-          <Tabs defaultValue={item.shots[0].label} className="gap-3">
-            <PillTabsList aria-label={`${item.title} screens`}>
-              {item.shots.map((shot) => (
-                <PillTabsTrigger key={shot.label} value={shot.label}>
-                  {shot.label}
-                </PillTabsTrigger>
-              ))}
-            </PillTabsList>
+          <Tabs value={shot} onValueChange={setShot} className="gap-3">
+            <SegmentSwitch
+              label={`${item.title} screens`}
+              size="sm"
+              options={item.shots.map((s) => ({ value: s.label, label: s.label }))}
+              value={shot}
+              onChange={setShot}
+            />
             {frame}
           </Tabs>
         ) : (
