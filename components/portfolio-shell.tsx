@@ -11,6 +11,9 @@ import { TechStack } from "@/components/sections/tech-stack";
 import { Work } from "@/components/sections/work";
 import { RecentProjects } from "@/components/sections/recent-projects";
 import { Contact } from "@/components/sections/contact";
+import { GitHubActivity } from "@/components/sections/github-activity";
+import type { ContributionCalendar } from "@/lib/github-contributions";
+import { profile } from "@/lib/data";
 import { Footer } from "@/components/sections/footer";
 import { SectionNavProvider } from "@/components/section-nav";
 import { SmoothScroll } from "@/components/smooth-scroll";
@@ -18,7 +21,11 @@ import { Toaster } from "@/components/ui/sonner";
 
 const sectionAnchorClassName = "scroll-mt-24";
 
-export function PortfolioShell() {
+export function PortfolioShell({
+  contributions,
+}: {
+  contributions: ContributionCalendar | null;
+}) {
   const trackRef = useRef<HTMLDivElement>(null);
   const introRef = useRef<HTMLElement | null>(null);
 
@@ -43,6 +50,9 @@ export function PortfolioShell() {
             </div>
             <div id="tech-stack" className={sectionAnchorClassName}>
               <TechStack />
+            </div>
+            <div id="github" className={sectionAnchorClassName}>
+              <GitHubActivity calendar={contributions} profileUrl={profile.github} />
             </div>
             <div id="contact" className={sectionAnchorClassName}>
               <Contact />
