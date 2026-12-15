@@ -169,7 +169,7 @@ export function Contact() {
             </div>
             <p className="mt-2 flex items-center justify-center gap-2 text-[11px] uppercase tracking-[0.22em] text-white/35">
               <Hand className="h-3.5 w-3.5" />
-              Drag, throw or click to flip
+              Click to flip
             </p>
             {/* The badge is a canvas — keep the contact details readable for screen readers. */}
             <ul className="sr-only">
