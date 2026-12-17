@@ -137,8 +137,8 @@ export const projects = [
     role: "Full Stack Developer",
     period: "Jul 2026 — Aug 2026",
     description:
-      "A full stack platform for finding and reserving EV charging stations. Built station discovery, booking, and availability flows with a React frontend, Node.js API, and MongoDB.",
-    stack: ["React", "Node.js", "Express.js", "MongoDB", "REST APIs", "Tailwind CSS"],
+      "An installable PWA for an EV charging network: OTP sign-in and five-step slot booking for drivers, plus an admin panel with live analytics, station management, CSV/Excel reports and push notifications.",
+    stack: ["React", "Node.js", "Express.js", "MongoDB", "PWA", "Tailwind CSS", "Recharts"],
     links: {
       github: "https://github.com/orgs/VoltReserve/repositories",
       live: "https://voltreserve-alpha.vercel.app/login",
@@ -152,8 +152,8 @@ export const projects = [
     role: "Full Stack Developer",
     period: "2025",
     description:
-      "An AI-powered admin dashboard for operations and insights. Built analytics views, intelligent admin workflows, and a responsive control panel for managing day-to-day system activity.",
-    stack: ["React", "Node.js", "MongoDB", "REST APIs", "Tailwind CSS"],
+      "An AI chat assistant for EV charging operators. Ask about bookings, stations, chargers or users in plain language and get a short answer with KPI tiles, charts and tables from live data, with follow-up questions that keep context.",
+    stack: ["React", "Node.js", "Express.js", "MongoDB", "Recharts", "Tailwind CSS"],
     links: { github: "https://github.com/mohdalthaf", live: "https://voltreserve-alpha.vercel.app/admin-login"},
     previews: ["/assets/work/volty-thumb.webp"],
   },

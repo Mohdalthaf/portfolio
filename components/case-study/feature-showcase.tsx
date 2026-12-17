@@ -55,7 +55,7 @@ function Shot({ src, alt, phone }: { src: string; alt: string; phone?: boolean }
 }
 
 /** Screenshot(s) inside a minimal browser frame, with an optional phone overlay. */
-function BrowserFrame({ item }: { item: ShowcaseItem }) {
+function BrowserFrame({ item, domain }: { item: ShowcaseItem; domain: string }) {
   const multi = item.shots.length > 1;
   const [shot, setShot] = useState(item.shots[0].label);
 
@@ -68,7 +68,7 @@ function BrowserFrame({ item }: { item: ShowcaseItem }) {
           <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
         </span>
         <span className="min-w-0 flex-1 truncate rounded-md bg-white/6 px-3 py-1 text-center font-mono text-[11px] text-white/45">
-          veeble.com{item.path}
+          {domain}{item.path}
         </span>
       </div>
       {multi ? (
@@ -122,7 +122,7 @@ function BrowserFrame({ item }: { item: ShowcaseItem }) {
   );
 }
 
-function FeaturePanel({ item, index }: { item: ShowcaseItem; index: number }) {
+function FeaturePanel({ item, index, domain }: { item: ShowcaseItem; index: number; domain: string }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 16 }}
@@ -156,14 +156,14 @@ function FeaturePanel({ item, index }: { item: ShowcaseItem; index: number }) {
         </ul>
       </div>
       <div className={cn("mt-8", item.mobile && "mr-4 md:mr-8")}>
-        <BrowserFrame item={item} />
+        <BrowserFrame item={item} domain={domain} />
       </div>
     </motion.div>
   );
 }
 
 /** One feature at a time: a row of feature tabs, the selected feature below. */
-export function FeatureShowcase({ items }: { items: ShowcaseItem[] }) {
+export function FeatureShowcase({ items, domain }: { items: ShowcaseItem[]; domain: string }) {
   const [active, setActive] = useState(items[0]?.title ?? "");
   const index = Math.max(0, items.findIndex((item) => item.title === active));
   const next = items[(index + 1) % items.length];
@@ -213,7 +213,7 @@ export function FeatureShowcase({ items }: { items: ShowcaseItem[] }) {
           value={item.title}
           className="mt-10 outline-none md:mt-12"
         >
-          <FeaturePanel item={item} index={i} />
+          <FeaturePanel item={item} index={i} domain={domain} />
         </TabsPrimitive.Content>
       ))}
 

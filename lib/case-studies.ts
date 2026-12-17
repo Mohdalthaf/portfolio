@@ -119,6 +119,8 @@ export type CaseStudy = {
   learnings: string[];
   links: { live?: string | null; github?: string | null };
   /** Optional richer sections — rendered only when present. */
+  /** Heading above `responsibilities`; defaults to "Ownership across the site". */
+  workedOnTitle?: string;
   responsibilities?: Responsibility[];
   showcase?: ShowcaseItem[];
   performance?: PerformanceReport;
@@ -759,53 +761,475 @@ export const caseStudies: CaseStudy[] = [
     year: "2026",
     role: "Full Stack Developer",
     timeline: "Jul 2026 — Aug 2026",
-    platform: "Web (responsive)",
+    platform: "Installable PWA · Driver app + Admin panel",
     cover: "/assets/work/voltreserve-thumb.webp",
     preview: "/assets/work/voltreserve-thumb.webp",
     summary:
-      "A full stack platform for finding and reserving EV charging stations — discovery, booking and live availability.",
+      "A full stack EV charging network: drivers sign in with OTP and book a charger slot in five steps, while operators run stations, chargers, bookings and reports from an admin panel with a built-in AI assistant, Volty. Both install as a PWA.",
     overview:
-      "VoltReserve helps EV drivers find nearby charging stations, check availability and reserve a slot before they arrive. I built the React frontend, the Node.js / Express API and the MongoDB data model behind stations and bookings.",
-    tags: ["Web App", "Booking", "Maps & Discovery", "REST API"],
-    highlights: [],
+      "VoltReserve runs a smart EV charging network in Kochi. It has two sides on one API. Drivers sign in with a one-time code and book a slot on a specific charger in five steps. Operators manage the network from an admin panel: live dashboard, stations and chargers, users, bookings, reports with CSV and Excel export, admin accounts, push notifications, and Volty, an AI assistant that answers questions about the network from live data. The whole thing is an installable Progressive Web App, with an app-shell cache and push notifications that work even when the app is closed. I built all of it: the React frontend, the Node.js / Express REST API and the MongoDB data model behind stations, chargers, users and bookings.",
+    workedOnTitle: "End to end, driver app to admin panel",
+    tags: [
+      "Booking system",
+      "OTP auth",
+      "Admin dashboard",
+      "AI assistant",
+      "PWA",
+      "Reports & exports",
+      "REST API",
+    ],
+    highlights: [
+      { value: "5", label: "Step booking\nflow" },
+      { value: "38", label: "REST API\nendpoints" },
+      { value: "2", label: "Apps on\none API" },
+      { value: "PWA", label: "Installable,\npush-enabled" },
+    ],
     challenge:
-      "Drivers often arrive at a charger only to find it occupied or offline. The platform needed to show real availability and make reserving a slot as quick as finding one.",
+      "Drivers often reach a charger only to find it taken. Different chargers also need different amounts of time: a 60 kW DC charger books in 2½-hour windows, an 80 kW AC one in 3-hour windows. The platform had to offer only slots that are really free on that charger, stop double bookings, and free a slot as soon as a booking is cancelled. Operators needed one place to run the network, see what is happening and get answers without writing queries.",
+    responsibilities: [
+      {
+        icon: "key",
+        title: "OTP sign-in & driver profiles",
+        text: "Passwordless mobile sign-in with a one-time code (demo mode on the live site), then a one-time profile step for name, car model and a unique registration number. Returning drivers go straight to station selection, and can edit their profile from the account drawer.",
+        tags: ["OTP", "Bearer auth", "Validation"],
+      },
+      {
+        icon: "compass",
+        title: "Five-step booking wizard",
+        text: "Details → Station → Charger → Schedule → Confirm, with each step on its own route, a progress stepper and back navigation that keeps earlier choices.",
+        tags: ["React Router", "Stepper", "Responsive"],
+      },
+      {
+        icon: "sync",
+        title: "Slot availability engine",
+        text: "Slots are built back to back from each charger's slot length, booked times are skipped on the server, and booking is limited to the next three days. Drivers can only pick free time.",
+        tags: ["Scheduling", "No double booking", "Express"],
+      },
+      {
+        icon: "cart",
+        title: "Booking lifecycle & My bookings",
+        text: "Booking references (EVB…), a confirmation summary, Add to Google Calendar, and a My bookings page listing every session with its status. Drivers or admins can cancel an upcoming booking, which frees the slot straight away. Statuses run upcoming → active → completed / cancelled.",
+        tags: ["Statuses", "Google Calendar", "Cancellation"],
+      },
+      {
+        icon: "layout",
+        title: "Admin dashboard",
+        text: "Live KPI cards for stations, chargers, users and every booking status, plus bookings-by-station and charger-utilisation charts. Each card links to the matching filtered list.",
+        tags: ["KPIs", "Recharts", "Drill-down"],
+      },
+      {
+        icon: "wrench",
+        title: "Stations & chargers management",
+        text: "Add, edit and deactivate stations. Inside each station, manage chargers: code, AC/DC type, power rating, slot duration and status (Available, Busy, Maintenance, Not Working).",
+        tags: ["CRUD", "Status control", "Modals"],
+      },
+      {
+        icon: "gauge",
+        title: "Reports & exports",
+        text: "Date-range reports for completed, active, upcoming and cancelled bookings, frequent users and charger utilisation, with server-generated CSV and Excel downloads.",
+        tags: ["Date range", "CSV", "Excel"],
+      },
+      {
+        icon: "sparkles",
+        title: "Volty — AI admin assistant",
+        text: "Admins ask questions in plain language, like “Which station has the most bookings?”. Volty replies with a short answer, KPI tiles, a chart and a results table, all from live data, and keeps context for follow-up questions.",
+        tags: ["AI", "Natural language", "Charts"],
+      },
+      {
+        icon: "zap",
+        title: "Progressive Web App & push",
+        text: "Installable on phone and desktop from a web app manifest (standalone display, maskable icons, theme colour). A Workbox service worker precaches the app shell so it opens fast and loads offline, and sends Web Push alerts that open the right page when tapped. Drivers and admins each turn push on from their own settings.",
+        tags: ["PWA", "Workbox", "Web Push", "Offline shell"],
+      },
+      {
+        icon: "code",
+        title: "REST API & data model",
+        text: "A Node.js / Express API with 38 endpoints covering auth, stations, chargers, slots, bookings, admin reports, exports, the assistant and push. MongoDB models stations, chargers, users and bookings.",
+        tags: ["Node.js", "Express", "MongoDB"],
+      },
+      {
+        icon: "toolbox",
+        title: "Users & admin accounts",
+        text: "Searchable user list with a profile drawer and full booking history, plus admin account creation and session management in Settings.",
+        tags: ["Search", "Profiles", "Roles"],
+      },
+    ],
+    showcase: [
+      {
+        eyebrow: "Driver app · Booking",
+        title: "Book a charger in five steps",
+        text: "The booking flow asks for one thing at a time. Drivers pick a station, then a specific charger with its type, power and slot length, then a day and an open start time. The next step stays locked until the current one is valid.",
+        points: [
+          "Stations show their charger count and open status at a glance",
+          "Charger cards show AC/DC, power and the booking window for that charger",
+          "Calendar limited to the next three days; only free, back-to-back slots are listed",
+        ],
+        path: "/book/schedule",
+        shots: [
+          {
+            label: "Station",
+            src: "/assets/work/voltreserve/station.webp",
+            alt: "VoltReserve station selection step listing four Kochi charging stations",
+          },
+          {
+            label: "Charger",
+            src: "/assets/work/voltreserve/charger.webp",
+            alt: "Charger selection step showing a DC 60 kW and an AC 80 kW charger with their booking windows",
+          },
+          {
+            label: "Schedule",
+            src: "/assets/work/voltreserve/schedule.webp",
+            alt: "Date and time step with a three-day calendar and a list of open charging slots",
+          },
+          {
+            label: "Mobile · Station",
+            src: "/assets/work/voltreserve/station-mobile.webp",
+            alt: "Station selection step on mobile",
+            phone: true,
+          },
+          {
+            label: "Mobile · Charger",
+            src: "/assets/work/voltreserve/charger-mobile.webp",
+            alt: "Charger selection step on mobile",
+            phone: true,
+          },
+          {
+            label: "Mobile · Schedule",
+            src: "/assets/work/voltreserve/schedule-mobile.webp",
+            alt: "Booking schedule step on mobile with calendar and slot list",
+            phone: true,
+          },
+        ],
+      },
+      {
+        eyebrow: "Driver app · Auth",
+        title: "Passwordless OTP sign-in",
+        text: "Drivers sign in with just their mobile number and a six-digit code. First-time users then add their name, car model and registration number once, and every booking after that starts already filled in.",
+        points: [
+          "Mobile number → one-time code → profile, with change-number and resend options",
+          "Registration numbers are unique, so one vehicle can't be registered twice",
+          "Demo mode on the live site so anyone can try it",
+        ],
+        path: "/login",
+        shots: [
+          {
+            label: "OTP",
+            src: "/assets/work/voltreserve/login-otp.webp",
+            alt: "VoltReserve OTP verification screen with the six-digit code entered",
+          },
+          {
+            label: "Profile",
+            src: "/assets/work/voltreserve/details.webp",
+            alt: "Driver details step with mobile number, name, car model and registration number",
+          },
+          {
+            label: "Mobile",
+            src: "/assets/work/voltreserve/login-mobile.webp",
+            alt: "OTP sign-in screen on mobile",
+            phone: true,
+          },
+        ],
+      },
+      {
+        eyebrow: "Driver app · Confirmation",
+        title: "Confirmation, calendar and cancellation",
+        text: "After booking, drivers get a reference number and a full summary of station, charger, vehicle, date and time. They can add the session to Google Calendar, or cancel it, which frees the slot for someone else straight away.",
+        points: [
+          "Unique booking reference for every reservation",
+          "One-click Add to Google Calendar",
+          "Self-service cancellation with a clear cancelled state",
+        ],
+        path: "/book/success",
+        shots: [
+          {
+            label: "Confirmed",
+            src: "/assets/work/voltreserve/success.webp",
+            alt: "Booking confirmed screen with booking reference and summary",
+          },
+          {
+            label: "Cancelled",
+            src: "/assets/work/voltreserve/cancelled.webp",
+            alt: "Booking cancelled screen showing the slot is no longer reserved",
+          },
+          {
+            label: "Mobile",
+            src: "/assets/work/voltreserve/success-mobile.webp",
+            alt: "Booking confirmation on mobile with Add to Google Calendar and Cancel booking",
+            phone: true,
+          },
+        ],
+      },
+      {
+        eyebrow: "Driver app · Account",
+        title: "Profile drawer & My bookings",
+        text: "Tapping the avatar opens an account drawer where drivers edit their details, open My bookings, turn on push notifications or log out. My bookings lists every charging session with its status, and upcoming ones can be cancelled to free the slot for others.",
+        points: [
+          "Editable name, car model and registration, mobile kept read-only",
+          "Session cards with reference, station, charger, date, time and duration",
+          "Status badges (Upcoming, Cancelled, Completed) and a one-tap Cancel",
+        ],
+        path: "/book/my-bookings",
+        shots: [
+          {
+            label: "My bookings",
+            src: "/assets/work/voltreserve/my-bookings.webp",
+            alt: "My bookings page with an upcoming and a cancelled charging session",
+          },
+          {
+            label: "Profile",
+            src: "/assets/work/voltreserve/profile.webp",
+            alt: "Driver account drawer with profile fields, My bookings, push notifications and log out",
+          },
+          {
+            label: "Mobile · Profile",
+            src: "/assets/work/voltreserve/profile-mobile.webp",
+            alt: "Driver account drawer on mobile",
+            phone: true,
+          },
+          {
+            label: "Mobile · Bookings",
+            src: "/assets/work/voltreserve/my-bookings-mobile.webp",
+            alt: "My bookings on mobile",
+            phone: true,
+          },
+        ],
+      },
+      {
+        eyebrow: "Platform · PWA",
+        title: "Installable PWA with push notifications",
+        text: "VoltReserve is a Progressive Web App. Drivers can add it to their home screen and it opens full-screen like a native app. The service worker caches the app shell so repeat visits load instantly, and push notifications bring booking updates even when the app is closed.",
+        points: [
+          "Web app manifest: standalone display, 192/512 px and maskable icons, brand theme colour",
+          "Workbox service worker with a precached app shell and an offline-ready navigation fallback",
+          "Web Push for drivers and admins; tapping a notification opens the relevant page",
+        ],
+        path: "/login",
+        shots: [
+          {
+            label: "Driver push",
+            src: "/assets/work/voltreserve/profile-mobile.webp",
+            alt: "Push notifications toggle in the driver account drawer",
+            phone: true,
+          },
+          {
+            label: "Mobile app",
+            src: "/assets/work/voltreserve/login-mobile.webp",
+            alt: "VoltReserve sign-in screen on mobile",
+            phone: true,
+          },
+          {
+            label: "Admin push",
+            src: "/assets/work/voltreserve/admin-settings.webp",
+            alt: "Admin settings with push notifications for new and cancelled bookings",
+          },
+        ],
+      },
+      {
+        eyebrow: "Admin · Overview",
+        title: "Live operations dashboard",
+        text: "The admin home shows the whole network at a glance: stations, chargers, users and bookings by status, plus charts for bookings by station and charger utilisation. Every tile links to the matching list.",
+        points: [
+          "Eight KPI tiles, each linking to a filtered view",
+          "Bookings-by-station bar chart and charger-utilisation radial chart",
+          "Collapsible sidebar and a stacked layout on mobile",
+        ],
+        path: "/admin",
+        shots: [
+          {
+            label: "Dashboard",
+            src: "/assets/work/voltreserve/admin-dashboard.webp",
+            alt: "Admin dashboard with KPI tiles and a bookings-by-station chart",
+          },
+          {
+            label: "Charts",
+            src: "/assets/work/voltreserve/admin-charts.webp",
+            alt: "Bookings by station and charger utilisation charts",
+          },
+          {
+            label: "Mobile",
+            src: "/assets/work/voltreserve/admin-dashboard-mobile.webp",
+            alt: "Admin dashboard KPI tiles on mobile",
+            phone: true,
+          },
+          {
+            label: "Mobile menu",
+            src: "/assets/work/voltreserve/admin-nav-mobile.webp",
+            alt: "Admin sidebar menu open on mobile",
+            phone: true,
+          },
+        ],
+      },
+      {
+        eyebrow: "Admin · Network",
+        title: "Stations & chargers",
+        text: "Operators can change the network without touching the database. Expand a station to manage its chargers, change a charger's status inline, or add a new one with its type, power rating and slot length. The driver app picks up those changes immediately.",
+        points: [
+          "Add, edit and deactivate stations",
+          "Charger status: Available, Busy, Maintenance or Not Working",
+          "Slot duration per charger drives the slot sizes drivers see",
+        ],
+        path: "/admin/network",
+        shots: [
+          {
+            label: "Stations",
+            src: "/assets/work/voltreserve/admin-network.webp",
+            alt: "Stations and chargers page with a station expanded to show its chargers",
+          },
+          {
+            label: "Add charger",
+            src: "/assets/work/voltreserve/admin-add-charger.webp",
+            alt: "Add charger dialog with code, type, status, power rating and slot duration",
+          },
+          {
+            label: "Add station",
+            src: "/assets/work/voltreserve/admin-add-station.webp",
+            alt: "Add station dialog with station name and status",
+          },
+          {
+            label: "Edit station",
+            src: "/assets/work/voltreserve/admin-edit-station.webp",
+            alt: "Edit station dialog",
+          },
+          {
+            label: "Mobile",
+            src: "/assets/work/voltreserve/admin-network-mobile.webp",
+            alt: "Stations and chargers management on mobile",
+            phone: true,
+          },
+        ],
+      },
+      {
+        eyebrow: "Admin · People",
+        title: "Users, bookings & admin accounts",
+        text: "Admins can search every driver by name, mobile, car or registration, then open a profile with full booking history. Bookings are grouped by status, and any upcoming or active session can be cancelled to free its slot. Settings is where new admin accounts are created and push alerts are switched on.",
+        points: [
+          "Searchable users table with a profile and booking-history dialog",
+          "Upcoming / active / completed / cancelled lists with cancel-to-free-slot",
+          "Create admin accounts, manage the session and enable push in Settings",
+        ],
+        path: "/admin/users",
+        shots: [
+          {
+            label: "Users",
+            src: "/assets/work/voltreserve/admin-users.webp",
+            alt: "Users table with search (personal details blurred)",
+          },
+          {
+            label: "User profile",
+            src: "/assets/work/voltreserve/admin-user-profile.webp",
+            alt: "User profile dialog with vehicle details and booking history",
+          },
+          {
+            label: "Bookings",
+            src: "/assets/work/voltreserve/admin-bookings.webp",
+            alt: "Bookings page with status cards and the completed bookings list (personal details blurred)",
+          },
+          {
+            label: "Settings",
+            src: "/assets/work/voltreserve/admin-settings.webp",
+            alt: "Admin settings with create admin account form, notifications and session",
+          },
+        ],
+      },
+      {
+        eyebrow: "Admin · Reports",
+        title: "Reports & exports",
+        text: "Pick a date range to see bookings, completions and cancellations for that period. Below are the full report tables and charts, and the same data can be downloaded as CSV or Excel for offline analysis.",
+        points: [
+          "From / to date pickers with an Apply range action",
+          "In-range totals, booking table, active and completed sessions, frequent users",
+          "Server-generated CSV and Excel downloads; station and charger utilisation charts",
+        ],
+        path: "/admin/reports",
+        shots: [
+          {
+            label: "Reports",
+            src: "/assets/work/voltreserve/admin-reports.webp",
+            alt: "Reports page with date range, totals and bookings in range (personal details blurred)",
+          },
+          {
+            label: "Date range",
+            src: "/assets/work/voltreserve/admin-reports-range.webp",
+            alt: "Date range picker open on the reports page",
+          },
+          {
+            label: "Charts & export",
+            src: "/assets/work/voltreserve/admin-reports-charts.webp",
+            alt: "CSV and Excel download buttons with bookings-by-station and charger utilisation charts",
+          },
+        ],
+      },
+      {
+        eyebrow: "Admin · AI",
+        title: "Volty, the AI assistant",
+        text: "Volty is a chat assistant built into the admin panel. Admins ask questions the way they'd ask a teammate. Each answer comes back as a sentence plus KPI tiles, a comparison chart and a detailed table, built from live booking, station, charger and user data.",
+        points: [
+          "Suggested starter questions, or ask anything in plain language",
+          "Answers rendered as summary, metrics, chart and table",
+          "Keeps context for follow-up questions; edit or copy any message",
+        ],
+        path: "/admin/assistant",
+        shots: [
+          {
+            label: "Answer",
+            src: "/assets/work/voltreserve/volty.webp",
+            alt: "Volty answering which station has the most bookings with metrics and a chart",
+          },
+          {
+            label: "Mobile",
+            src: "/assets/work/voltreserve/volty-mobile.webp",
+            alt: "Volty assistant answer on mobile",
+            phone: true,
+          },
+        ],
+      },
+    ],
     insights: [
       {
-        title: "Availability first",
-        text: "Station status is the deciding factor, so it is shown up front on every station card.",
+        title: "Availability is the product",
+        text: "Drivers only care whether a charger is free when they arrive, so the schedule step only ever shows slots that are really open on that charger.",
       },
       {
-        title: "Booking in a few taps",
-        text: "The reservation flow keeps steps to a minimum: pick a station, pick a time, confirm.",
+        title: "One decision per step",
+        text: "Splitting booking into station, charger and time keeps each screen simple on a phone, and each step checks its input before moving on.",
       },
       {
-        title: "Drivers and operators need different views",
-        text: "Driver-facing booking and the operator dashboard (Volty) share one API but are designed for different jobs.",
+        title: "Operators ask questions, not queries",
+        text: "Dashboards cover the usual questions; Volty covers the rest, so an admin can ask in plain words instead of digging through reports.",
       },
     ],
     features: [
       {
-        title: "Station discovery",
-        text: "Find nearby chargers with status, connector and pricing details.",
+        title: "OTP sign-in",
+        text: "Passwordless mobile login with a one-time profile step.",
       },
       {
-        title: "Slot reservation",
-        text: "Book a charging window and manage upcoming reservations.",
+        title: "Slot booking",
+        text: "Five-step wizard with per-charger slot lengths and server-side availability.",
       },
       {
-        title: "Real-time updates",
-        text: "Availability reflected as bookings change.",
+        title: "Admin panel",
+        text: "Dashboard, stations & chargers, users, bookings, reports and admin accounts.",
       },
       {
-        title: "OTP authentication",
-        text: "Passwordless OTP sign-in for drivers, with secure sessions and booking history.",
+        title: "Volty AI assistant",
+        text: "Plain-language questions answered with metrics, charts and tables.",
+      },
+      {
+        title: "Exports & notifications",
+        text: "CSV/Excel reports and Web Push alerts for new and cancelled bookings.",
+      },
+      {
+        title: "Installable PWA",
+        text: "Add to home screen, app-shell caching and push notifications.",
       },
     ],
     stack: [
-      { group: "Frontend", items: ["React", "Tailwind CSS"] },
+      { group: "Frontend", items: ["React", "Vite", "React Router", "Tailwind CSS", "Radix UI", "Recharts", "Axios"] },
       { group: "Backend", items: ["Node.js", "Express.js", "REST APIs"] },
+      { group: "PWA", items: ["Web App Manifest", "Service Worker", "Workbox", "Web Push"] },
       { group: "Database", items: ["MongoDB"] },
+      { group: "Hosting", items: ["Vercel", "Render"] },
     ],
     gallery: [
       {
@@ -813,10 +1237,31 @@ export const caseStudies: CaseStudy[] = [
         alt: "VoltReserve booking screens on desktop and mobile",
         caption: "Station discovery and booking — desktop and mobile",
       },
+      {
+        src: "/assets/work/voltreserve/admin-dashboard.webp",
+        alt: "VoltReserve admin dashboard",
+        caption: "Admin dashboard — live KPIs and charts",
+      },
+      {
+        src: "/assets/work/voltreserve/my-bookings.webp",
+        alt: "VoltReserve My bookings page",
+        caption: "My bookings — every session with its status",
+      },
+      {
+        src: "/assets/work/voltreserve/admin-reports-charts.webp",
+        alt: "VoltReserve reports with export buttons and charts",
+        caption: "Reports — CSV/Excel export and utilisation charts",
+      },
+      {
+        src: "/assets/work/voltreserve/volty.webp",
+        alt: "Volty AI assistant answering a question with charts",
+        caption: "Volty — the AI assistant inside the admin panel",
+      },
     ],
     learnings: [
-      "Modelling time slots carefully up front avoids double bookings later.",
-      "A clean REST API made it straightforward to build a second client — the Volty admin dashboard — on the same data.",
+      "Getting the slot model right up front (charger, start, duration) made it easy to prevent double bookings and to free slots on cancellation.",
+      "A clean REST API made it easy to build two very different clients, the driver app and the admin panel, on the same data.",
+      "Showing AI answers as metrics, a chart and a table makes them easier to trust than plain text alone.",
     ],
     links: {
       live: "https://voltreserve-alpha.vercel.app/login",
@@ -826,69 +1271,232 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "volty",
     title: "Volty",
-    tagline: "The control room for EV charging operations.",
-    category: "Admin Dashboard · Analytics",
+    tagline: "Ask your charging network anything.",
+    category: "AI Assistant · Admin Analytics",
     year: "2025",
     role: "Full Stack Developer",
     timeline: "2025",
-    platform: "Web (desktop-first)",
+    platform: "Web (responsive) · inside the VoltReserve admin panel",
+    workedOnTitle: "From question to chart",
     cover: "/assets/work/volty-thumb.webp",
     preview: "/assets/work/volty-thumb.webp",
     summary:
-      "An AI-powered admin dashboard for operations and insights — analytics, admin workflows and a responsive control panel.",
+      "An AI chat assistant for EV charging operators. Ask about bookings, stations, chargers or users in plain language and get back a short answer, KPI tiles, a chart and a table, all from live data.",
     overview:
-      "Volty is the operator side of VoltReserve: an admin dashboard for managing stations, bookings and users, with analytics views that turn day-to-day activity into insight.",
-    tags: ["Dashboard", "Analytics", "Admin Workflows"],
+      "Volty is the AI assistant built into the VoltReserve admin panel. Instead of opening reports or writing queries, operators chat with it like a teammate: “Which station has the most bookings?”, “How many chargers are under maintenance?”, “What about cancelled ones?”. Volty turns each question into a query on the live MongoDB data behind VoltReserve and answers in a sentence, with the numbers laid out as metric tiles, a chart and a detailed table. I built the chat interface, the answer renderer and the Node.js / Express assistant endpoint that connects questions to bookings, stations, chargers and users.",
+    tags: ["AI assistant", "Natural language", "Live data", "Charts", "Chat UI"],
     highlights: [],
     challenge:
-      "Operators were juggling stations, bookings and users across separate views. They needed one place to see what's happening and act on it quickly.",
+      "Dashboards answer the questions someone thought of in advance. Operators kept having new ones: which station is busiest, how many sessions were cancelled, whether any charger is down. Each of those meant digging through tables or asking a developer. The assistant had to understand everyday wording, answer from the real current data and present results in a form that can be checked at a glance, not as a wall of text.",
+    responsibilities: [
+      {
+        icon: "sparkles",
+        title: "Conversational chat interface",
+        text: "A chat screen with user and assistant bubbles, a sticky composer, and suggested starter questions for bookings, stations, maintenance and users.",
+        tags: ["Chat UI", "Suggestions", "Responsive"],
+      },
+      {
+        icon: "code",
+        title: "Questions to live data",
+        text: "An assistant endpoint in the Express API that maps a plain-language question to the right collection (bookings, stations, chargers or users) and returns the matching rows from MongoDB.",
+        tags: ["Node.js", "Express", "MongoDB"],
+      },
+      {
+        icon: "gauge",
+        title: "Rich answer rendering",
+        text: "Each answer is shown as a one-line summary, KPI tiles (entries, total, top item), a comparison or distribution chart, and a detailed results table.",
+        tags: ["KPI tiles", "Recharts", "Tables"],
+      },
+      {
+        icon: "sync",
+        title: "Follow-up questions",
+        text: "The last result set is sent with the next question, so follow-ups like “what about cancelled ones?” refine the previous answer instead of starting over.",
+        tags: ["Context", "Follow-ups"],
+      },
+      {
+        icon: "compass",
+        title: "Friendly small talk",
+        text: "Greetings and casual messages get a natural, time-aware reply, and questions with no matching data say so clearly instead of guessing.",
+        tags: ["Greetings", "Empty states"],
+      },
+      {
+        icon: "wrench",
+        title: "Message actions",
+        text: "Edit a sent question to re-ask it, or copy any message or answer.",
+        tags: ["Edit", "Copy"],
+      },
+    ],
+    showcase: [
+      {
+        eyebrow: "Chat",
+        title: "Chat with Volty like a teammate",
+        text: "Volty opens with suggested questions covering the most common operator needs, and also handles greetings and casual messages, so it feels like asking a colleague rather than running a report.",
+        points: [
+          "Four suggested starter questions to get going in one tap",
+          "Time-aware greeting that introduces Volty and what it can do",
+          "Clear empty state when a message has no data to show",
+        ],
+        path: "/admin/assistant",
+        shots: [
+          {
+            label: "Welcome",
+            src: "/assets/work/volty/welcome.webp",
+            alt: "Volty welcome screen with four suggested questions",
+          },
+          {
+            label: "Greeting",
+            src: "/assets/work/volty/greeting.webp",
+            alt: "Volty replying to a hi with a time-aware greeting",
+          },
+          {
+            label: "Mobile",
+            src: "/assets/work/volty/welcome-mobile.webp",
+            alt: "Volty welcome screen on mobile with suggested questions",
+            phone: true,
+          },
+          {
+            label: "Mobile · Greeting",
+            src: "/assets/work/volty/greeting-mobile.webp",
+            alt: "Volty greeting on mobile",
+            phone: true,
+          },
+        ],
+      },
+      {
+        eyebrow: "Answers",
+        title: "Answers as metrics, charts and tables",
+        text: "Ask “Which station has the most bookings?” and Volty replies with the answer in one sentence, then shows the supporting numbers as tiles, a colour-coded comparison chart and the full results table, so the answer can be checked at a glance.",
+        points: [
+          "Plain-language summary first, details below",
+          "Entries, total and top item as KPI tiles",
+          "Comparison chart plus a detailed results table with row count",
+        ],
+        path: "/admin/assistant",
+        shots: [
+          {
+            label: "Answer",
+            src: "/assets/work/volty/station-answer.webp",
+            alt: "Volty answering which station has the most bookings with KPI tiles and a bar chart",
+          },
+          {
+            label: "Chart & table",
+            src: "/assets/work/volty/station-answer-table.webp",
+            alt: "Volty comparison bar chart and detailed results table",
+          },
+          {
+            label: "Count",
+            src: "/assets/work/volty/users-count.webp",
+            alt: "Volty answering how many users are registered with a single metric",
+          },
+          {
+            label: "Mobile",
+            src: "/assets/work/volty/station-answer-mobile.webp",
+            alt: "Volty answer with stacked KPI tiles on mobile",
+            phone: true,
+          },
+        ],
+      },
+      {
+        eyebrow: "Context",
+        title: "Follow-up questions keep context",
+        text: "Volty remembers what it just showed. After “How many bookings do we have?”, asking “What about cancelled ones?” narrows the same data to cancelled bookings, just as it would in a conversation with a colleague.",
+        points: [
+          "Previous result set passed along with the next question",
+          "Follow-ups refine the last answer instead of starting over",
+          "Edit and copy actions on every message",
+        ],
+        path: "/admin/assistant",
+        shots: [
+          {
+            label: "Follow-up",
+            src: "/assets/work/volty/follow-up.webp",
+            alt: "Volty conversation: total bookings, then a follow-up about cancelled bookings",
+          },
+          {
+            label: "Mobile",
+            src: "/assets/work/volty/follow-up-mobile.webp",
+            alt: "Follow-up conversation with Volty on mobile",
+            phone: true,
+          },
+        ],
+      },
+      {
+        eyebrow: "Admin panel",
+        title: "Built into the admin panel",
+        text: "Volty sits in the VoltReserve admin sidebar next to the dashboard, stations, users, bookings and reports, so it works on the same live data operators already manage.",
+        points: [
+          "One click from the dashboard and every admin page",
+          "Shares the VoltReserve API and MongoDB data",
+          "Works on desktop and mobile",
+        ],
+        path: "/admin",
+        shots: [
+          {
+            label: "Admin panel",
+            src: "/assets/work/volty/admin-dashboard.webp",
+            alt: "VoltReserve admin dashboard with Volty in the sidebar",
+          },
+        ],
+      },
+    ],
     insights: [
       {
-        title: "Overview before detail",
-        text: "The landing view summarises activity at a glance, with drill-downs only when an operator needs them.",
+        title: "Answer first, evidence second",
+        text: "A one-line answer gives operators what they asked for; the tiles, chart and table underneath let them check it.",
       },
       {
-        title: "Charts must answer a question",
-        text: "Every chart maps to an operational decision — utilisation, revenue or demand over time.",
+        title: "Conversations build on each other",
+        text: "Real questions come in chains, so passing the previous result along makes follow-ups feel natural.",
       },
       {
-        title: "Fewer clicks for frequent tasks",
-        text: "Common admin actions are reachable directly from the tables where problems are spotted.",
+        title: "Suggestions teach the scope",
+        text: "Starter questions show new users what Volty can answer without a manual.",
       },
     ],
     features: [
       {
-        title: "Analytics dashboard",
-        text: "Usage, bookings and station performance visualised in one view.",
+        title: "Natural-language questions",
+        text: "Ask about bookings, stations, chargers and users in everyday words.",
       },
       {
-        title: "Station management",
-        text: "Add, update and monitor charging stations and their status.",
+        title: "Live data answers",
+        text: "Every answer comes from the current VoltReserve database.",
       },
       {
-        title: "Booking & user admin",
-        text: "Review reservations and manage user accounts.",
+        title: "Charts, tiles & tables",
+        text: "Summary, KPI tiles, comparison/distribution charts and detailed tables.",
       },
       {
-        title: "AI-assisted insights",
-        text: "Intelligent admin workflows that highlight what needs attention.",
+        title: "Follow-up context",
+        text: "Refine the previous answer with a follow-up question.",
       },
     ],
     stack: [
-      { group: "Frontend", items: ["React", "Tailwind CSS"] },
-      { group: "Backend", items: ["Node.js", "REST APIs"] },
+      { group: "Frontend", items: ["React", "Tailwind CSS", "Recharts"] },
+      { group: "Backend", items: ["Node.js", "Express.js", "REST APIs"] },
       { group: "Database", items: ["MongoDB"] },
     ],
     gallery: [
       {
         src: "/assets/work/volty-thumb.webp",
-        alt: "Volty admin dashboard with charts and tables",
-        caption: "Operations dashboard",
+        alt: "Volty admin assistant",
+        caption: "Volty — AI assistant for EV charging operations",
+      },
+      {
+        src: "/assets/work/volty/station-answer.webp",
+        alt: "Volty answer with KPI tiles and chart",
+        caption: "An answer with metrics and a comparison chart",
+      },
+      {
+        src: "/assets/work/volty/follow-up.webp",
+        alt: "Volty follow-up conversation",
+        caption: "Follow-up questions build on the last answer",
       },
     ],
     learnings: [
-      "Dashboards are products too — start from the operator's questions, not from the available data.",
-      "Sharing an API with the driver app kept both sides consistent.",
+      "Showing AI answers as metrics, a chart and a table makes them much easier to trust than plain text.",
+      "Keeping the previous result as context is a simple way to make a data assistant feel conversational.",
+      "Clear empty states matter: saying “no data for this” beats a confident wrong answer.",
     ],
     links: {
       live: "https://voltreserve-alpha.vercel.app/admin-login",

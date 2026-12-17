@@ -15,6 +15,16 @@ import { SectionNav, type NavSection } from "./section-nav";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
+/** Host shown in the showcase browser frame, taken from the live link ("www." dropped). */
+function showcaseDomain(live?: string | null) {
+  if (!live) return "";
+  try {
+    return new URL(live).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+}
+
 function Reveal({
   children,
   className,
@@ -315,7 +325,7 @@ export function CaseStudyView({
 
       {/* ── Responsibilities (replaces Key features when present) ── */}
       {study.responsibilities?.length ? (
-        <Block {...block("worked-on")} title="Ownership across the site">
+        <Block {...block("worked-on")} title={study.workedOnTitle ?? "Ownership across the site"}>
           <ResponsibilityGrid items={study.responsibilities} />
         </Block>
       ) : null}
@@ -323,7 +333,7 @@ export function CaseStudyView({
       {/* ── Feature showcase ─────────────────────────────── */}
       {study.showcase?.length ? (
         <Block {...block("showcase")} title="Built, shipped and in use">
-          <FeatureShowcase items={study.showcase} />
+          <FeatureShowcase items={study.showcase} domain={showcaseDomain(study.links.live)} />
         </Block>
       ) : null}
 

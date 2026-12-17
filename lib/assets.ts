@@ -179,6 +179,9 @@ const skillIconMap: Record<string, SkillIcon> = {
   Docker: { type: "devicon", className: "devicon-docker-plain colored" },
   PHP: { type: "devicon", className: "devicon-php-plain colored" },
   Vite: { type: "devicon", className: "devicon-vitejs-plain colored" },
+  "React Router": { type: "devicon", className: "devicon-reactrouter-plain colored" },
+  Axios: { type: "devicon", className: "devicon-axios-plain colored" },
+  Vercel: { type: "devicon", className: "devicon-vercel-plain" },
   Lighthouse: { type: "devicon", className: "devicon-chrome-plain colored" },
 };
 
